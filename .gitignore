@@ -19,7 +19,10 @@ Thumbs.db
 # Vite
 *.local
 
-# Report tooling (PDF generated from HTML)
+# Report tooling
 report/node_modules/
 report/pdf-preview.png
 report/report-preview*.png
+
+# Vite boilerplate READMEs (root README is the canonical one)
+dashboard-*/README.md
