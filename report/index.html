@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React UI Library Comparison Report</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --badge-bg: #f1f5f9;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+  /* Header */
+  .report-header {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: linear-gradient(135deg, #1e3a5f 0%, #3b82f6 100%);
+    color: white;
+    border-radius: 16px;
+    margin-bottom: 2rem;
+  }
+  .report-header h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .report-header p { font-size: 1.1rem; opacity: 0.85; max-width: 700px; margin: 0 auto; }
+  .report-header .date { font-size: 0.85rem; opacity: 0.6; margin-top: 1rem; }
+
+  /* Executive Summary */
+  .summary-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  .summary-card h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--accent);
+    display: inline-block;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .summary-item {
+    background: var(--badge-bg);
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--accent);
+  }
+  .summary-item strong { display: block; margin-bottom: 0.25rem; }
+
+  /* Quick comparison table */
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+  }
+  .comparison-table th, .comparison-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .comparison-table th {
+    background: var(--badge-bg);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+  }
+  .comparison-table tr:hover { background: #f8fafc; }
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-yellow { background: #fef9c3; color: #854d0e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+
+  /* Library sections */
+  .library-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .library-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .library-header h2 { font-size: 1.75rem; font-weight: 700; }
+  .library-meta {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .meta-badge {
+    background: var(--badge-bg);
+    padding: 0.3rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .screenshots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .screenshot-panel { position: relative; }
+  .screenshot-panel img {
+    width: 100%;
+    display: block;
+    border: none;
+  }
+  .screenshot-label {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .analysis {
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  .pros, .cons {
+    padding: 1.25rem;
+    border-radius: 8px;
+  }
+  .pros { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .cons { background: #fef2f2; border: 1px solid #fecaca; }
+  .pros h4 { color: #166534; margin-bottom: 0.75rem; font-size: 1rem; }
+  .cons h4 { color: #991b1b; margin-bottom: 0.75rem; font-size: 1rem; }
+  .pros ul, .cons ul { list-style: none; padding: 0; }
+  .pros li, .cons li { padding: 0.3rem 0; font-size: 0.9rem; }
+  .pros li::before { content: "+  "; color: #22c55e; font-weight: 700; }
+  .cons li::before { content: "-  "; color: #ef4444; font-weight: 700; }
+  .best-for {
+    padding: 0 2rem 2rem;
+  }
+  .best-for-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    font-size: 0.9rem;
+  }
+  .best-for-box strong { color: #1e40af; }
+
+  /* Recommendation */
+  .recommendation {
+    background: linear-gradient(135deg, #1e3a5f 0%, #3b82f6 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .recommendation h2 { font-size: 1.75rem; margin-bottom: 1rem; }
+  .recommendation p { opacity: 0.9; margin-bottom: 0.75rem; line-height: 1.7; }
+  .rec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .rec-item {
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 1.25rem;
+    backdrop-filter: blur(10px);
+  }
+  .rec-item h4 { margin-bottom: 0.4rem; font-size: 1.1rem; }
+  .rec-item p { font-size: 0.85rem; opacity: 0.85; }
+
+  .footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 768px) {
+    .screenshots { grid-template-columns: 1fr; }
+    .analysis { grid-template-columns: 1fr; }
+    .report-header h1 { font-size: 1.75rem; }
+  }
+
+  @media print {
+    body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .container { padding: 0; }
+    .report-header {
+      padding: 1.5rem 2rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    .report-header h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+    .report-header p { font-size: 0.9rem; }
+    .report-header .date { margin-top: 0.5rem; }
+    .summary-card { padding: 1.25rem; margin-bottom: 1rem; break-inside: avoid; }
+    .summary-card h2 { font-size: 1.2rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; }
+    .summary-grid { gap: 0.5rem; }
+    .summary-item { padding: 0.6rem 0.8rem; }
+    .library-section { margin-bottom: 1rem; break-inside: avoid; }
+    .library-header { padding: 1rem 1.25rem; }
+    .library-header h2 { font-size: 1.3rem; }
+    .screenshots { break-inside: avoid; }
+    .screenshot-panel img { max-height: 260px; object-fit: contain; }
+    .analysis { padding: 0.75rem 1.25rem; gap: 0.75rem; break-inside: avoid; }
+    .pros, .cons { padding: 0.5rem 0.75rem; }
+    .pros h4, .cons h4 { font-size: 0.8rem; margin-bottom: 0.3rem; }
+    .pros li, .cons li { padding: 0.1rem 0; font-size: 0.7rem; line-height: 1.3; }
+    .best-for { padding: 0 1.25rem 0.75rem; }
+    .best-for-box { padding: 0.5rem 0.75rem; font-size: 0.7rem; line-height: 1.3; }
+    .recommendation { padding: 1.5rem; margin-bottom: 1rem; break-inside: avoid; }
+    .recommendation h2 { font-size: 1.3rem; }
+    .rec-grid { gap: 0.5rem; margin-top: 0.75rem; }
+    .rec-item {
+      padding: 0.75rem;
+      background: rgba(255,255,255,0.25) !important;
+      backdrop-filter: none !important;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .rec-item h4 { font-size: 0.85rem; }
+    .rec-item p { font-size: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Header -->
+<div class="report-header">
+  <h1>React UI Library Comparison</h1>
+  <p>Visual comparison of 8 React component libraries rendering an identical dashboard — stat cards, charts, data tables, activity feeds, and dark mode support.</p>
+  <div class="date">Generated March 2, 2026 | All libraries at latest stable versions</div>
+</div>
+
+<!-- Executive Summary -->
+<div class="summary-card">
+  <h2>Executive Summary</h2>
+  <p style="margin-bottom:1rem; color: var(--text-muted);">Each library was used to build an identical dashboard with 4 stat cards, 2 Recharts charts, an 8-row data table, an activity feed, and a tech details footer. All apps use Vite + React 19 + TypeScript.</p>
+  <div class="summary-grid">
+    <div class="summary-item">
+      <strong>Smallest Bundle</strong>
+      Tailwind CSS (573 KB) and shadcn/ui (577 KB) produce the smallest production builds — utility CSS tree-shakes aggressively.
+    </div>
+    <div class="summary-item">
+      <strong>Largest Bundle</strong>
+      Ant Design (1.3 MB) is the heaviest — its CSS-in-JS runtime and comprehensive component set add significant weight.
+    </div>
+    <div class="summary-item">
+      <strong>Best Dark Mode</strong>
+      MUI, Ant Design, and Mantine offer the most polished built-in dark mode with zero configuration beyond a provider toggle.
+    </div>
+    <div class="summary-item">
+      <strong>Most Flexible</strong>
+      Tailwind CSS and shadcn/ui give maximum design control — no opinionated component boundaries to work around.
+    </div>
+  </div>
+</div>
+
+<!-- Quick Comparison Table -->
+<div class="summary-card">
+  <h2>At-a-Glance Comparison</h2>
+  <div style="overflow-x: auto;">
+  <table class="comparison-table">
+    <thead>
+      <tr>
+        <th>Library</th>
+        <th>Styling Approach</th>
+        <th>Bundle Size</th>
+        <th>Components</th>
+        <th>Dark Mode</th>
+        <th>Learning Curve</th>
+        <th>Ecosystem</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Material UI</strong></td>
+        <td>CSS-in-JS (Emotion)</td>
+        <td>709 KB</td>
+        <td><span class="badge badge-green">80+</span></td>
+        <td><span class="badge badge-green">Built-in</span></td>
+        <td><span class="badge badge-yellow">Medium</span></td>
+        <td><span class="badge badge-green">Massive</span></td>
+      </tr>
+      <tr>
+        <td><strong>Tailwind CSS</strong></td>
+        <td>Utility classes</td>
+        <td>573 KB</td>
+        <td><span class="badge badge-red">None</span></td>
+        <td><span class="badge badge-yellow">Manual</span></td>
+        <td><span class="badge badge-green">Low</span></td>
+        <td><span class="badge badge-green">Massive</span></td>
+      </tr>
+      <tr>
+        <td><strong>shadcn/ui</strong></td>
+        <td>Tailwind + Radix</td>
+        <td>577 KB</td>
+        <td><span class="badge badge-blue">50+ (copy)</span></td>
+        <td><span class="badge badge-green">Built-in</span></td>
+        <td><span class="badge badge-yellow">Medium</span></td>
+        <td><span class="badge badge-green">Growing fast</span></td>
+      </tr>
+      <tr>
+        <td><strong>Ant Design</strong></td>
+        <td>CSS-in-JS (cssinjs)</td>
+        <td>1.3 MB</td>
+        <td><span class="badge badge-green">60+</span></td>
+        <td><span class="badge badge-green">Built-in</span></td>
+        <td><span class="badge badge-yellow">Medium</span></td>
+        <td><span class="badge badge-green">Large</span></td>
+      </tr>
+      <tr>
+        <td><strong>Chakra UI</strong></td>
+        <td>CSS-in-JS (Emotion)</td>
+        <td>793 KB</td>
+        <td><span class="badge badge-blue">40+</span></td>
+        <td><span class="badge badge-green">Built-in</span></td>
+        <td><span class="badge badge-green">Low</span></td>
+        <td><span class="badge badge-blue">Medium</span></td>
+      </tr>
+      <tr>
+        <td><strong>Mantine</strong></td>
+        <td>CSS Modules + PostCSS</td>
+        <td>865 KB</td>
+        <td><span class="badge badge-green">100+</span></td>
+        <td><span class="badge badge-green">Built-in</span></td>
+        <td><span class="badge badge-green">Low</span></td>
+        <td><span class="badge badge-blue">Medium</span></td>
+      </tr>
+      <tr>
+        <td><strong>React Bootstrap</strong></td>
+        <td>Bootstrap CSS</td>
+        <td>821 KB</td>
+        <td><span class="badge badge-blue">30+</span></td>
+        <td><span class="badge badge-green">Built-in</span></td>
+        <td><span class="badge badge-green">Low</span></td>
+        <td><span class="badge badge-green">Large</span></td>
+      </tr>
+      <tr>
+        <td><strong>HeroUI (NextUI)</strong></td>
+        <td>Tailwind + CSS-in-JS</td>
+        <td>1.1 MB</td>
+        <td><span class="badge badge-blue">40+</span></td>
+        <td><span class="badge badge-green">Built-in</span></td>
+        <td><span class="badge badge-green">Low</span></td>
+        <td><span class="badge badge-yellow">Small</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- 1. Material UI -->
+<div class="library-section">
+  <div class="library-header">
+    <h2>1. Material UI (MUI)</h2>
+    <div class="library-meta">
+      <span class="meta-badge">v6</span>
+      <span class="meta-badge">Port 5001</span>
+      <span class="meta-badge">Bundle: 709 KB</span>
+    </div>
+  </div>
+  <div class="screenshots">
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Light Mode</span>
+      <img src="screenshots/mui-light.png" alt="MUI Light Mode">
+    </div>
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Dark Mode</span>
+      <img src="screenshots/mui-dark.png" alt="MUI Dark Mode">
+    </div>
+  </div>
+  <div class="analysis">
+    <div class="pros">
+      <h4>Strengths</h4>
+      <ul>
+        <li>Most mature and battle-tested React UI library (Google's Material Design)</li>
+        <li>Exceptional documentation, examples, and community support</li>
+        <li>Powerful theming via <code>createTheme</code> — customize everything</li>
+        <li>Built-in accessibility (ARIA, keyboard navigation) across all components</li>
+        <li>Rich ecosystem: MUI X for advanced data grids, date pickers, charts</li>
+        <li>Seamless dark mode via <code>ThemeProvider</code></li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Weaknesses</h4>
+      <ul>
+        <li>Opinionated Material Design aesthetic — hard to make it "not look like Google"</li>
+        <li>CSS-in-JS (Emotion) adds runtime overhead and bundle size</li>
+        <li>Frequent major version changes (v4 &rarr; v5 &rarr; v6) with breaking API shifts</li>
+        <li>The <code>sx</code> prop, while powerful, mixes styling concerns into JSX</li>
+        <li>Enterprise MUI X components require paid licenses</li>
+      </ul>
+    </div>
+  </div>
+  <div class="best-for">
+    <div class="best-for-box">
+      <strong>Best for:</strong> Enterprise dashboards, internal tools, and teams that want a comprehensive, opinionated design system with minimal design decisions. Ideal when Material Design aesthetic is acceptable or desired.
+    </div>
+  </div>
+</div>
+
+<!-- 2. Tailwind CSS -->
+<div class="library-section">
+  <div class="library-header">
+    <h2>2. Tailwind CSS</h2>
+    <div class="library-meta">
+      <span class="meta-badge">v4</span>
+      <span class="meta-badge">Port 5002</span>
+      <span class="meta-badge">Bundle: 573 KB</span>
+    </div>
+  </div>
+  <div class="screenshots">
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Light Mode</span>
+      <img src="screenshots/tailwind-light.png" alt="Tailwind Light Mode">
+    </div>
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Dark Mode</span>
+      <img src="screenshots/tailwind-dark.png" alt="Tailwind Dark Mode">
+    </div>
+  </div>
+  <div class="analysis">
+    <div class="pros">
+      <h4>Strengths</h4>
+      <ul>
+        <li>Smallest bundle size (573 KB) — utility CSS tree-shakes perfectly</li>
+        <li>Total design freedom — no opinionated component look</li>
+        <li>Zero runtime cost — pure CSS, no JavaScript overhead</li>
+        <li>Massive ecosystem: plugins, UI kits, Tailwind UI templates</li>
+        <li>v4 simplifies configuration with CSS-native approach</li>
+        <li>Easy to learn incrementally — just CSS classes</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Weaknesses</h4>
+      <ul>
+        <li>No pre-built components — you build everything from scratch</li>
+        <li>Verbose class strings clutter JSX markup</li>
+        <li>Requires design skill — you are the designer</li>
+        <li>No built-in accessibility patterns (no ARIA, no focus management)</li>
+        <li>Dark mode requires manual <code>dark:</code> variants on every element</li>
+        <li>Consistency depends on team discipline, not library enforcement</li>
+      </ul>
+    </div>
+  </div>
+  <div class="best-for">
+    <div class="best-for-box">
+      <strong>Best for:</strong> Teams with strong design capabilities who want pixel-perfect custom UIs without fighting a component library's opinions. Performance-critical applications where bundle size matters.
+    </div>
+  </div>
+</div>
+
+<!-- 3. shadcn/ui -->
+<div class="library-section">
+  <div class="library-header">
+    <h2>3. shadcn/ui + Tailwind CSS</h2>
+    <div class="library-meta">
+      <span class="meta-badge">Tailwind v4 + Radix</span>
+      <span class="meta-badge">Port 5003</span>
+      <span class="meta-badge">Bundle: 577 KB</span>
+    </div>
+  </div>
+  <div class="screenshots">
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Light Mode</span>
+      <img src="screenshots/shadcn-light.png" alt="shadcn/ui Light Mode">
+    </div>
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Dark Mode</span>
+      <img src="screenshots/shadcn-dark.png" alt="shadcn/ui Dark Mode">
+    </div>
+  </div>
+  <div class="analysis">
+    <div class="pros">
+      <h4>Strengths</h4>
+      <ul>
+        <li>Near-smallest bundle (577 KB) — you only ship what you use</li>
+        <li>You own the code — components are copied into your project, fully customizable</li>
+        <li>Beautiful default design with CSS variable theming system</li>
+        <li>Built on Radix UI primitives — excellent accessibility for free</li>
+        <li>Elegant dark mode via CSS custom properties (one class toggle)</li>
+        <li>Rapidly growing community — becoming the de facto standard for modern React apps</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Weaknesses</h4>
+      <ul>
+        <li>Not a traditional npm package — CLI copies files, which complicates upgrades</li>
+        <li>Requires Tailwind CSS — adds that dependency chain</li>
+        <li>Fewer pre-built complex components compared to MUI or Ant Design</li>
+        <li>No official support or SLA — community-driven project</li>
+        <li>Initial setup is more involved than <code>npm install</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="best-for">
+    <div class="best-for-box">
+      <strong>Best for:</strong> Modern React applications that want beautiful defaults with full customization control. Teams who prefer owning their component code rather than depending on upstream library changes. The "sweet spot" between Tailwind flexibility and MUI convenience.
+    </div>
+  </div>
+</div>
+
+<!-- 4. Ant Design -->
+<div class="library-section">
+  <div class="library-header">
+    <h2>4. Ant Design</h2>
+    <div class="library-meta">
+      <span class="meta-badge">v5</span>
+      <span class="meta-badge">Port 5004</span>
+      <span class="meta-badge">Bundle: 1.3 MB</span>
+    </div>
+  </div>
+  <div class="screenshots">
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Light Mode</span>
+      <img src="screenshots/antd-light.png" alt="Ant Design Light Mode">
+    </div>
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Dark Mode</span>
+      <img src="screenshots/antd-dark.png" alt="Ant Design Dark Mode">
+    </div>
+  </div>
+  <div class="analysis">
+    <div class="pros">
+      <h4>Strengths</h4>
+      <ul>
+        <li>Most comprehensive component library — Table, Form, DatePicker, Tree, Transfer, etc.</li>
+        <li>Enterprise-grade data components (Table with sorting, filtering, pagination built-in)</li>
+        <li>Design token system allows deep theming via <code>ConfigProvider</code></li>
+        <li>Excellent for admin panels and data-heavy dashboards</li>
+        <li>Dark mode via algorithm swap — one line of code</li>
+        <li>Strong internationalization (i18n) support built-in</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Weaknesses</h4>
+      <ul>
+        <li>Largest bundle size (1.3 MB) — significant impact on load times</li>
+        <li>Distinctly "Ant Design" aesthetic — difficult to customize beyond the design system</li>
+        <li>CSS-in-JS runtime adds overhead, especially on mobile</li>
+        <li>Documentation quality varies — some parts are translated from Chinese</li>
+        <li>Heavy peer dependency chain</li>
+        <li>Less popular in Western markets vs. MUI</li>
+      </ul>
+    </div>
+  </div>
+  <div class="best-for">
+    <div class="best-for-box">
+      <strong>Best for:</strong> Enterprise admin panels and data-intensive applications where out-of-the-box Table, Form, and DatePicker functionality saves significant development time. Teams building CRM/ERP-style interfaces.
+    </div>
+  </div>
+</div>
+
+<!-- 5. Chakra UI -->
+<div class="library-section">
+  <div class="library-header">
+    <h2>5. Chakra UI</h2>
+    <div class="library-meta">
+      <span class="meta-badge">v3</span>
+      <span class="meta-badge">Port 5005</span>
+      <span class="meta-badge">Bundle: 793 KB</span>
+    </div>
+  </div>
+  <div class="screenshots">
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Light Mode</span>
+      <img src="screenshots/chakra-light.png" alt="Chakra UI Light Mode">
+    </div>
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Dark Mode</span>
+      <img src="screenshots/chakra-dark.png" alt="Chakra UI Dark Mode">
+    </div>
+  </div>
+  <div class="analysis">
+    <div class="pros">
+      <h4>Strengths</h4>
+      <ul>
+        <li>Excellent developer experience — composable, intuitive API</li>
+        <li>Strong accessibility focus — WAI-ARIA compliant components</li>
+        <li>Style props approach feels natural in React (<code>&lt;Box p={4} bg="gray.100"&gt;</code>)</li>
+        <li>Good balance of pre-built components and flexibility</li>
+        <li>Built-in color mode support with semantic tokens</li>
+        <li>Clean, modern aesthetic that's less opinionated than MUI</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Weaknesses</h4>
+      <ul>
+        <li>v3 is a major rewrite from v2 — migration is painful, ecosystem fragmented</li>
+        <li>Smaller component library than MUI or Ant Design — missing complex data components</li>
+        <li>CSS-in-JS (Emotion) adds runtime overhead</li>
+        <li>Ecosystem and community are smaller than top-tier libraries</li>
+        <li>Some v3 APIs are still stabilizing</li>
+      </ul>
+    </div>
+  </div>
+  <div class="best-for">
+    <div class="best-for-box">
+      <strong>Best for:</strong> Teams that prioritize developer experience and accessibility. Ideal for consumer-facing applications where a clean, modern aesthetic is needed without the Material Design look.
+    </div>
+  </div>
+</div>
+
+<!-- 6. Mantine -->
+<div class="library-section">
+  <div class="library-header">
+    <h2>6. Mantine</h2>
+    <div class="library-meta">
+      <span class="meta-badge">v8</span>
+      <span class="meta-badge">Port 5006</span>
+      <span class="meta-badge">Bundle: 865 KB</span>
+    </div>
+  </div>
+  <div class="screenshots">
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Light Mode</span>
+      <img src="screenshots/mantine-light.png" alt="Mantine Light Mode">
+    </div>
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Dark Mode</span>
+      <img src="screenshots/mantine-dark.png" alt="Mantine Dark Mode">
+    </div>
+  </div>
+  <div class="analysis">
+    <div class="pros">
+      <h4>Strengths</h4>
+      <ul>
+        <li>100+ components + 50+ hooks — possibly the most complete free library</li>
+        <li>Built-in form handling, notifications, spotlight, rich text editor</li>
+        <li>CSS Modules instead of CSS-in-JS — better performance, no runtime overhead</li>
+        <li>Excellent TypeScript support and documentation</li>
+        <li>Dark mode works flawlessly with <code>useMantineColorScheme</code></li>
+        <li>Actively maintained by a dedicated team with consistent release cadence</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Weaknesses</h4>
+      <ul>
+        <li>Smaller community than MUI or Ant Design — fewer Stack Overflow answers</li>
+        <li>Requires CSS import (<code>@mantine/core/styles.css</code>) — slightly more setup</li>
+        <li>Breaking changes between major versions (v6 &rarr; v7 was significant)</li>
+        <li>Less third-party template/theme ecosystem</li>
+        <li>Some advanced components (rich text, spotlight) require additional packages</li>
+      </ul>
+    </div>
+  </div>
+  <div class="best-for">
+    <div class="best-for-box">
+      <strong>Best for:</strong> Full-stack React applications that need a comprehensive component library without CSS-in-JS overhead. Teams who want MUI-level completeness with better performance and a less opinionated design.
+    </div>
+  </div>
+</div>
+
+<!-- 7. React Bootstrap -->
+<div class="library-section">
+  <div class="library-header">
+    <h2>7. React Bootstrap</h2>
+    <div class="library-meta">
+      <span class="meta-badge">v2 (Bootstrap 5.3)</span>
+      <span class="meta-badge">Port 5007</span>
+      <span class="meta-badge">Bundle: 821 KB</span>
+    </div>
+  </div>
+  <div class="screenshots">
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Light Mode</span>
+      <img src="screenshots/bootstrap-light.png" alt="Bootstrap Light Mode">
+    </div>
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Dark Mode</span>
+      <img src="screenshots/bootstrap-dark.png" alt="Bootstrap Dark Mode">
+    </div>
+  </div>
+  <div class="analysis">
+    <div class="pros">
+      <h4>Strengths</h4>
+      <ul>
+        <li>Most familiar framework — nearly every web developer knows Bootstrap</li>
+        <li>Easiest onboarding for teams with Bootstrap experience</li>
+        <li>Massive theme marketplace — thousands of Bootstrap themes available</li>
+        <li>Dark mode via <code>data-bs-theme</code> attribute (Bootstrap 5.3+)</li>
+        <li>No CSS-in-JS — pure CSS with no runtime overhead</li>
+        <li>Extremely stable — Bootstrap has 10+ years of production use</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Weaknesses</h4>
+      <ul>
+        <li>Dated visual aesthetic — "looks like Bootstrap" is recognizable</li>
+        <li>Limited component set compared to MUI or Mantine</li>
+        <li>React wrapper is a thin layer — not deeply "React-native" in philosophy</li>
+        <li>Customization requires SASS overrides or fighting specificity</li>
+        <li>Grid system feels outdated vs. modern CSS Grid/Flexbox utilities</li>
+        <li>Innovation has slowed — more maintenance mode than cutting-edge</li>
+      </ul>
+    </div>
+  </div>
+  <div class="best-for">
+    <div class="best-for-box">
+      <strong>Best for:</strong> Teams migrating from jQuery/Bootstrap to React, or projects where Bootstrap familiarity speeds up development. Internal tools where visual polish isn't the top priority.
+    </div>
+  </div>
+</div>
+
+<!-- 8. HeroUI (NextUI) -->
+<div class="library-section">
+  <div class="library-header">
+    <h2>8. HeroUI (NextUI)</h2>
+    <div class="library-meta">
+      <span class="meta-badge">v2 (rebranded)</span>
+      <span class="meta-badge">Port 5008</span>
+      <span class="meta-badge">Bundle: 1.1 MB</span>
+    </div>
+  </div>
+  <div class="screenshots">
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Light Mode</span>
+      <img src="screenshots/nextui-light.png" alt="HeroUI Light Mode">
+    </div>
+    <div class="screenshot-panel">
+      <span class="screenshot-label">Dark Mode</span>
+      <img src="screenshots/nextui-dark.png" alt="HeroUI Dark Mode">
+    </div>
+  </div>
+  <div class="analysis">
+    <div class="pros">
+      <h4>Strengths</h4>
+      <ul>
+        <li>Beautiful modern aesthetic out of the box — smooth animations, rounded corners</li>
+        <li>Built on Tailwind CSS — familiar utility-class customization</li>
+        <li>Framer Motion animations integrated into components</li>
+        <li>Accessible — built on React Aria (Adobe's accessibility library)</li>
+        <li>Dark mode via CSS class toggle — simple and effective</li>
+        <li>Clean, well-designed Table component with sorting support</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Weaknesses</h4>
+      <ul>
+        <li>Recent rebrand from NextUI to HeroUI creates confusion and ecosystem fragmentation</li>
+        <li>Large bundle (1.1 MB) despite being Tailwind-based — Framer Motion adds weight</li>
+        <li>Smaller ecosystem and community than established libraries</li>
+        <li>Fewer components than MUI, Ant Design, or Mantine</li>
+        <li>Requires both Tailwind CSS and Framer Motion as peer dependencies</li>
+        <li>Less battle-tested in production at scale</li>
+      </ul>
+    </div>
+  </div>
+  <div class="best-for">
+    <div class="best-for-box">
+      <strong>Best for:</strong> Consumer-facing applications where visual polish and animations are a priority. Teams already using Tailwind CSS who want a component library that integrates natively with utility classes.
+    </div>
+  </div>
+</div>
+
+<!-- Recommendation -->
+<div class="recommendation">
+  <h2>Recommendations by Use Case</h2>
+  <p>There is no single "best" library — the right choice depends on your team, project requirements, and priorities. Here are our recommendations by scenario:</p>
+  <div class="rec-grid">
+    <div class="rec-item">
+      <h4>Enterprise / Internal Tools</h4>
+      <p><strong>MUI</strong> or <strong>Ant Design</strong> — comprehensive component sets, strong theming, enterprise support options.</p>
+    </div>
+    <div class="rec-item">
+      <h4>Modern SaaS / Startup</h4>
+      <p><strong>shadcn/ui</strong> — own your components, beautiful defaults, tiny bundle, maximum flexibility.</p>
+    </div>
+    <div class="rec-item">
+      <h4>Performance-Critical</h4>
+      <p><strong>Tailwind CSS</strong> or <strong>shadcn/ui</strong> — smallest bundles, zero CSS-in-JS runtime, pure CSS output.</p>
+    </div>
+    <div class="rec-item">
+      <h4>Full-Featured + Free</h4>
+      <p><strong>Mantine</strong> — 100+ components, hooks library, form management, no paid tiers.</p>
+    </div>
+    <div class="rec-item">
+      <h4>Rapid Prototyping</h4>
+      <p><strong>Mantine</strong> or <strong>React Bootstrap</strong> — familiar patterns, fast to get a working UI without much design effort.</p>
+    </div>
+    <div class="rec-item">
+      <h4>Design-Forward Consumer App</h4>
+      <p><strong>HeroUI</strong> or <strong>Chakra UI</strong> — polished aesthetics, smooth animations, modern feel.</p>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  React UI Library Comparison Report &mdash; Built with Vite + React 19 + TypeScript + Recharts &mdash; March 2026
+</div>
+
+</div>
+</body>
+</html>

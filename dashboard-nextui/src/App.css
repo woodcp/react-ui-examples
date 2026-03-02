@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@config "../tailwind.config.ts";
+
+/* Prevent Tailwind preflight from hiding Recharts SVG elements */
+.recharts-wrapper svg {
+  display: block;
+}
+.recharts-surface {
+  overflow: visible;
+}
